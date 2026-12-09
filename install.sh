@@ -3,6 +3,7 @@
 # No GUI applications are installed (the ghostty config is linked, ghostty itself is not installed).
 #
 # Usage: ./install.sh [step...]
+#   update    pull the latest dotfiles and run all steps below again (use this to stay up to date)
 #   packages  apt packages from packages/apt.txt and snaps from packages/snap.txt
 #   docker    Docker engine and CLI
 #   tools     oh-my-zsh, starship, rustup, SDKMAN (+ java/maven), neovim, fennel,
@@ -10,7 +11,7 @@
 #   link      symlink everything in home/ into $HOME (existing files are backed up),
 #             the directories in LINKED_DIRS are linked as a whole
 #   shell     make zsh the login shell
-# Without arguments all steps run in the order above. Every step can be rerun safely.
+# Without arguments all steps except update run in the order above. Every step can be rerun safely.
 
 set -euo pipefail
 
@@ -41,8 +42,17 @@ read_list() {
 step_packages() {
     log "apt packages"
     sudo apt-get update
-    # shellcheck disable=SC2046
-    sudo apt-get install -y $(read_list "$DOTFILES_DIR/packages/apt.txt")
+    # Skip packages this release does not have, otherwise one of them fails the whole install
+    local package
+    local available=()
+    for package in $(read_list "$DOTFILES_DIR/packages/apt.txt"); do
+        if apt-cache show "$package" > /dev/null 2>&1; then
+            available+=("$package")
+        else
+            warn "apt package '$package' is not available on this release, skipping it"
+        fi
+    done
+    sudo apt-get install -y "${available[@]}"
 
     # Ubuntu ships fd as fdfind
     mkdir -p "$HOME/.local/bin"
@@ -223,11 +233,19 @@ step_link() {
 step_shell() {
     local zsh_path
     zsh_path="$(command -v zsh)"
-    if [[ "$(getent passwd "$USER" | cut -d: -f7)" == "$zsh_path" ]]; then
+    if [[ "$(getent passwd "$(id -un)" | cut -d: -f7)" == "$zsh_path" ]]; then
         return
     fi
     log "login shell -> zsh"
-    chsh -s "$zsh_path"
+    sudo chsh -s "$zsh_path" "$(id -un)"
+}
+
+step_update() {
+    log "pulling the latest dotfiles"
+    # --autostash / --rebase: local edits and commits made on this machine don't block the pull
+    git -C "$DOTFILES_DIR" pull --rebase --autostash
+    # Run the freshly pulled script, it can have new steps, tools or packages
+    exec "$DOTFILES_DIR/install.sh"
 }
 
 main() {
@@ -239,15 +257,19 @@ main() {
     local step
     for step in "${steps[@]}"; do
         if ! declare -F "step_$step" > /dev/null; then
-            echo "unknown step '$step', valid steps: ${ALL_STEPS[*]}" >&2
+            echo "unknown step '$step', valid steps: update ${ALL_STEPS[*]}" >&2
             exit 2
         fi
     done
+    if [[ " ${steps[*]} " == *" update "* && ${#steps[@]} -gt 1 ]]; then
+        echo "update already runs all steps, run it on its own: ./install.sh update" >&2
+        exit 2
+    fi
     for step in "${steps[@]}"; do
         "step_$step"
     done
 
-    log "done, log out and back in to start using zsh"
+    log "done (log out and back in when the login shell was just changed to zsh)"
 }
 
 main "$@"

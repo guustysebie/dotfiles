@@ -20,7 +20,25 @@ Then:
 3. `gh auth login` (git uses gh as credential helper for GitHub).
 4. Log out and back in (or reconnect over ssh) so zsh becomes the login shell.
 
-Every step can be run on its own and rerun safely:
+## Updating
+
+```sh
+~/dotfiles/install.sh update
+```
+
+That's all there is to remember. It pulls the latest version from GitHub and runs every step again,
+so changed configs, new config files, new packages and new tools all land on the machine. Steps skip
+whatever is already installed, so it's quick when nothing changed.
+
+- Changed configs are live right away since they are symlinks into `~/dotfiles`: open a new shell,
+  `prefix + r` in tmux, restart nvim.
+- Local edits and commits made on the machine don't block the update, they are rebased on top
+  (`git pull --rebase --autostash`). Push them from `~/dotfiles` to share them with the other machines.
+- Neovim plugins follow `nvim-pack-lock.json`, restart nvim after an update to get the same versions.
+
+## Steps
+
+`./install.sh` without arguments runs all of these, every step can also be run on its own:
 
 ```sh
 ./install.sh packages   # apt packages (packages/apt.txt) and snaps (packages/snap.txt)
@@ -48,6 +66,7 @@ Every step can be run on its own and rerun safely:
 | `home/.ideavimrc`             | IdeaVim for all JetBrains IDEs, including which shortcuts go to Vim |
 | `home/.local/bin/rerun`       | `rerun <count> '<command>'`: repeat a command until it fails       |
 | `packages/`                   | apt, snap and SDKMAN package lists                                |
+| `test/`                       | runs the whole install in a fresh Ubuntu container                |
 
 ## Neovim
 
@@ -60,6 +79,15 @@ the first start at the versions pinned in `nvim-pack-lock.json`. Update them wit
 - Part of the config is written in fennel (`fennel/src`) and compiled to `lua/generated` with
   `compile-all.sh`. Commit both the `.fnl` source and the generated Lua.
 - `shell/nvs.zsh` adds `nvs [name]` / `nvs-ls`: persistent neovim sessions, loaded from `~/.zshrc`.
+
+## Testing
+
+```sh
+sudo test/run-in-docker.sh
+```
+
+Builds a clean `ubuntu:26.04` container, runs `./install.sh` in it as a normal sudo user and checks
+that every tool works from a zsh login (`test/verify.sh`). The docker step is skipped in there.
 
 ## Not in here
 

@@ -1,8 +1,4 @@
 # SDKMAN candidates: "<candidate> <version>". The first java line becomes the default.
 # Run `sdk list java` when a version is no longer available and bump it here.
 java 21.0.12+1.1-tem
-java 8.0.492-tem
-java 11.0.31-tem
-java 25.0.4-tem
-java 25.0.4-graal
 maven 3.9.16

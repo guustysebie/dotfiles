@@ -8,6 +8,7 @@ ninja-build
 gettext
 curl
 wget
+zip
 unzip
 ca-certificates
 gnupg
@@ -28,7 +29,7 @@ jq
 htop
 ncdu
 tree
-neofetch
+fastfetch
 arp-scan
 libplist-utils
 

@@ -1,6 +1,7 @@
 # dotfiles
 
-My Linux setup (Ubuntu 26.04, GNOME). One script installs the tools and links the configs.
+My Linux CLI setup (Ubuntu 26.04). One script installs the tools and links the configs, on my own
+machine as well as on machines I ssh into. No GUI applications are installed.
 
 ## New machine
 
@@ -17,18 +18,17 @@ Then:
 2. Optionally create `~/.profile.local` for work or machine specific aliases and environment
    variables (see `templates/profile.local.example`).
 3. `gh auth login` (git uses gh as credential helper for GitHub).
-4. Log out and back in so zsh becomes the login shell.
+4. Log out and back in (or reconnect over ssh) so zsh becomes the login shell.
 
 Every step can be run on its own and rerun safely:
 
 ```sh
 ./install.sh packages   # apt packages (packages/apt.txt) and snaps (packages/snap.txt)
-./install.sh apps       # Chrome, 1Password, Zoom, Slack, Docker
+./install.sh docker     # Docker engine and CLI
 ./install.sh tools      # oh-my-zsh, starship, rustup, SDKMAN + java/maven, neovim, fennel,
-                        # Claude Code, JetBrains Toolbox, mcw, Hack Nerd Font
+                        # Claude Code, mcw
 ./install.sh link       # symlink home/ into $HOME, existing files are moved to <file>.bak.<date>
                         # (~/.config/nvim is linked as one directory)
-./install.sh gnome      # GNOME settings (gnome/settings.ini)
 ./install.sh shell      # make zsh the login shell
 ```
 
@@ -42,12 +42,11 @@ Every step can be run on its own and rerun safely:
 | `home/.gitconfig`             | git defaults (rebase on pull, zdiff3, rerere, ...); identity in `~/.gitconfig.local` |
 | `home/.config/git/ignore`     | global gitignore                                                  |
 | `home/.config/starship.toml`  | minimal prompt: path, branch, status, `λ`                         |
-| `home/.config/ghostty/`       | Ghostty terminal config and theme                                 |
+| `home/.config/ghostty/`       | Ghostty terminal config and theme (Ghostty itself is not installed) |
 | `home/.config/gh/config.yml`  | GitHub CLI settings (no tokens, those live in `hosts.yml`)        |
 | `home/.config/nvim/`          | neovim config (see below)                                         |
 | `home/.ideavimrc`             | IdeaVim for all JetBrains IDEs, including which shortcuts go to Vim |
 | `home/.local/bin/rerun`       | `rerun <count> '<command>'`: repeat a command until it fails       |
-| `gnome/settings.ini`          | dark theme, `Ctrl+Alt+N` opens nvim, tiling assistant colours     |
 | `packages/`                   | apt, snap and SDKMAN package lists                                |
 
 ## Neovim

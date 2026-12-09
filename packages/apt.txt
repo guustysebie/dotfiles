@@ -1,4 +1,5 @@
 # Packages from the Ubuntu archive (tested on Ubuntu 26.04). One per line, '#' starts a comment.
+# CLI only: this also runs on machines I ssh into.
 
 # Build tools (also needed to build neovim from source)
 build-essential
@@ -11,14 +12,12 @@ unzip
 ca-certificates
 gnupg
 
-# Shell and terminal
+# Shell and terminal (xclip / wl-clipboard: system clipboard for tmux and the cb alias)
 zsh
 tmux
-ghostty
 xclip
 xsel
 wl-clipboard
-cliphist
 
 # CLI tools
 git
@@ -43,8 +42,3 @@ libgdiplus
 
 # PDF tooling
 ghostscript
-
-# Desktop
-font-manager
-fonts-powerline
-simplescreenrecorder

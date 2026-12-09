@@ -1,4 +1,2 @@
-# Snap packages, '#' starts a comment. firefox ships with Ubuntu.
-libreoffice
-vlc
+# Snap packages, '#' starts a comment. Skipped when snapd is not available.
 scc

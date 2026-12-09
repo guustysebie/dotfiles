@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Sets up a fresh Ubuntu machine with my tools and dotfiles.
+# Sets up my CLI environment and dotfiles on an Ubuntu machine, also on machines I ssh into.
+# No GUI applications are installed (the ghostty config is linked, ghostty itself is not installed).
 #
 # Usage: ./install.sh [step...]
 #   packages  apt packages from packages/apt.txt and snaps from packages/snap.txt
-#   apps      desktop apps that ship their own apt repo (Chrome, 1Password, Zoom, Slack, Docker)
+#   docker    Docker engine and CLI
 #   tools     oh-my-zsh, starship, rustup, SDKMAN (+ java/maven), neovim, fennel,
-#             Claude Code, JetBrains Toolbox, mcw, Hack Nerd Font
+#             Claude Code, mcw
 #   link      symlink everything in home/ into $HOME (existing files are backed up),
 #             the directories in LINKED_DIRS are linked as a whole
-#   gnome     load gnome/settings.ini with dconf
 #   shell     make zsh the login shell
 # Without arguments all steps run in the order above. Every step can be rerun safely.
 
@@ -16,7 +16,7 @@ set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLS_DIR="$HOME/tools"
-ALL_STEPS=(packages apps tools link gnome shell)
+ALL_STEPS=(packages docker tools link shell)
 # Directories (relative to home/) that are symlinked as a whole instead of file by file,
 # so files the program creates itself (e.g. nvim-pack-lock.json) end up in the repo.
 LINKED_DIRS=(.config/nvim)
@@ -38,15 +38,6 @@ read_list() {
     grep -vE '^\s*(#|$)' "$1" | sed 's/\s*#.*$//'
 }
 
-install_deb_from_url() {
-    local url="$1"
-    local deb
-    deb="$(mktemp --suffix=.deb)"
-    curl -fsSL "$url" -o "$deb"
-    sudo apt-get install -y "$deb"
-    rm -f "$deb"
-}
-
 step_packages() {
     log "apt packages"
     sudo apt-get update
@@ -59,6 +50,10 @@ step_packages() {
         ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
     fi
 
+    if ! has snap; then
+        warn "snap not found, skipping $DOTFILES_DIR/packages/snap.txt"
+        return
+    fi
     log "snap packages"
     local snap_name
     for snap_name in $(read_list "$DOTFILES_DIR/packages/snap.txt"); do
@@ -66,23 +61,12 @@ step_packages() {
     done
 }
 
-step_apps() {
-    log "desktop apps"
-    if ! has google-chrome; then
-        install_deb_from_url "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"
+step_docker() {
+    if has docker; then
+        return
     fi
-    if ! has 1password; then
-        install_deb_from_url "https://downloads.1password.com/linux/debian/amd64/stable/1password-latest.deb"
-    fi
-    if ! has zoom; then
-        install_deb_from_url "https://zoom.us/client/latest/zoom_amd64.deb"
-    fi
-    if ! has slack; then
-        sudo snap install slack
-    fi
-    if ! has docker; then
-        curl -fsSL https://get.docker.com | sudo sh
-    fi
+    log "docker"
+    curl -fsSL https://get.docker.com | sudo sh
 }
 
 install_oh_my_zsh() {
@@ -173,43 +157,12 @@ install_claude_code() {
     curl -fsSL https://claude.ai/install.sh | bash
 }
 
-install_jetbrains_toolbox() {
-    if [[ -d "$HOME/.local/share/JetBrains/Toolbox" ]]; then
-        return
-    fi
-    log "JetBrains Toolbox"
-    mkdir -p "$TOOLS_DIR"
-    local archive="$TOOLS_DIR/jetbrains-toolbox.tar.gz"
-    curl -fsSL "https://data.services.jetbrains.com/products/download?platform=linux&code=TBA" -o "$archive"
-    tar -xzf "$archive" -C "$TOOLS_DIR"
-    rm -f "$archive"
-    # The first start installs the Toolbox into ~/.local/share/JetBrains/Toolbox and adds it to autostart
-    local launcher
-    launcher="$(find "$TOOLS_DIR" -maxdepth 3 -type f -name jetbrains-toolbox -path '*jetbrains-toolbox-*' | head -1)"
-    nohup "$launcher" > /dev/null 2>&1 &
-}
-
 install_mcw() {
     if has mcw || [[ -x "$HOME/.cargo/bin/mcw" ]]; then
         return
     fi
     log "mcw"
     "$HOME/.cargo/bin/cargo" install --git https://github.com/guustysebie/mcw.git
-}
-
-install_nerd_font() {
-    local font_dir="$HOME/.local/share/fonts/HackNerdFont"
-    if [[ -d "$font_dir" ]]; then
-        return
-    fi
-    log "Hack Nerd Font"
-    local archive
-    archive="$(mktemp --suffix=.zip)"
-    curl -fsSL https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.zip -o "$archive"
-    mkdir -p "$font_dir"
-    unzip -oq "$archive" -d "$font_dir"
-    rm -f "$archive"
-    fc-cache -f "$font_dir"
 }
 
 step_tools() {
@@ -220,9 +173,7 @@ step_tools() {
     install_neovim
     install_fennel
     install_claude_code
-    install_jetbrains_toolbox
     install_mcw
-    install_nerd_font
 }
 
 # Symlinks $HOME/<relative_path> to home/<relative_path>, moving whatever is in the way to a backup.
@@ -267,15 +218,6 @@ step_link() {
     if [[ ! -f "$HOME/.profile.local" ]]; then
         warn "$HOME/.profile.local is missing, put your work/machine specific settings there (see templates/profile.local.example)"
     fi
-}
-
-step_gnome() {
-    if ! has dconf; then
-        warn "dconf not found, skipping GNOME settings"
-        return
-    fi
-    log "GNOME settings"
-    dconf load / < "$DOTFILES_DIR/gnome/settings.ini"
 }
 
 step_shell() {

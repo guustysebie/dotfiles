@@ -1,0 +1,4 @@
+# Snap packages, '#' starts a comment. firefox ships with Ubuntu.
+libreoffice
+vlc
+scc

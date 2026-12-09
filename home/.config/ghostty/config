@@ -1,0 +1,8 @@
+shell-integration-features = ssh-terminfo
+
+theme = ubuntu-ptyxis-dark
+font-family = Ubuntu Sans Mono
+font-size = 11
+
+window-theme = dark
+background-opacity = 0.95

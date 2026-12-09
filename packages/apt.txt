@@ -1,0 +1,50 @@
+# Packages from the Ubuntu archive (tested on Ubuntu 26.04). One per line, '#' starts a comment.
+
+# Build tools (also needed to build neovim from source)
+build-essential
+cmake
+ninja-build
+gettext
+curl
+wget
+unzip
+ca-certificates
+gnupg
+
+# Shell and terminal
+zsh
+tmux
+ghostty
+xclip
+xsel
+wl-clipboard
+cliphist
+
+# CLI tools
+git
+gh
+ripgrep
+fd-find
+jq
+htop
+ncdu
+tree
+neofetch
+arp-scan
+libplist-utils
+
+# Languages and runtimes (Java and Maven come from SDKMAN, Rust from rustup)
+lua5.4
+luarocks
+npm
+dotnet-sdk-10.0
+libicu-dev
+libgdiplus
+
+# PDF tooling
+ghostscript
+
+# Desktop
+font-manager
+fonts-powerline
+simplescreenrecorder

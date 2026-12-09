@@ -1,0 +1,52 @@
+# ~/.profile: executed by the command interpreter for login shells and sourced from ~/.zshrc.
+# Machine or work specific settings (and anything private) go in ~/.profile.local,
+# which is sourced at the end and is not part of the dotfiles repo.
+
+# if running bash
+if [ -n "$BASH_VERSION" ]; then
+    # include .bashrc if it exists
+    if [ -f "$HOME/.bashrc" ]; then
+        . "$HOME/.bashrc"
+    fi
+fi
+
+# set PATH so it includes user's private bin if it exists
+if [ -d "$HOME/bin" ]; then
+    PATH="$HOME/bin:$PATH"
+fi
+
+if [ -d "$HOME/.local/bin" ]; then
+    PATH="$HOME/.local/bin:$PATH"
+fi
+
+# JetBrains Toolbox launcher scripts
+export PATH="$PATH:$HOME/.local/share/JetBrains/Toolbox/scripts"
+
+export JAVA_HOME="$HOME/.sdkman/candidates/java/current"
+export EDITOR="nvim"
+export BROWSER="firefox"
+
+if [ -f "$HOME/.cargo/env" ]; then
+    . "$HOME/.cargo/env"
+fi
+
+get_git_branch() {
+    git rev-parse --abbrev-ref HEAD 2>/dev/null
+}
+
+# Git
+alias gca="git commit -a"
+alias gcam="git commit -a --amend"
+alias reb="git rebase -i origin/develop~2"
+# copy the current branch name to the clipboard
+alias cb='get_git_branch | tr -d "\n" | xclip -selection clipboard'
+# open the pull requests of the current GitHub repo
+alias op='$BROWSER "https://github.com/$(git config --get remote.origin.url | sed "s/.*github.com[:\/]//;s/\.git$//")/pulls" > /dev/null 2>&1 &'
+
+# Navigation
+alias cdu="cd .."
+alias todo="nvim ~/.todo.txt"
+
+if [ -f "$HOME/.profile.local" ]; then
+    . "$HOME/.profile.local"
+fi

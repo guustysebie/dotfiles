@@ -1,0 +1,79 @@
+add_newline = false
+
+
+# Minimal Starship prompt with full path, git status, and lambda character
+format = """
+$directory$git_branch$git_status[|](bold) $character
+"""
+ 
+# Show full path
+[directory]
+truncation_length = 3
+truncate_to_repo = false
+home_symbol = "~"
+format = "[$path]($style) "
+style = "bold  #ed6f6f"
+ 
+# Git branch
+[git_branch]
+format = "([\\[$branch\\]]($style))"
+style = "bold lightgray"
+ 
+# Git status indicators (like oh-my-powershell)
+[git_status]
+format = "\\([$all_status$ahead_behind]($style)\\)"
+style = "bold red"
+conflicted = "🏳"
+ahead = "⇡${count}"
+behind = "⇣${count}"
+diverged = "⇕⇡${ahead_count}⇣${behind_count}"
+untracked = "?${count}"
+stashed = ""
+modified = "!${count}"
+staged = "+${count}"
+renamed = "»${count}"
+deleted = "✘${count}"
+ 
+# Lambda prompt character
+[character]
+success_symbol = "[λ](bold lightgrey)"
+error_symbol = "[λ](bold red)"
+ 
+
+
+
+#[shell]
+#style = 'cyan bold'
+#disabled = true
+#
+#
+## Replace the '❯' symbol in the prompt with '➜'
+#[character] # The name of the module we are configuring is 'character'
+#success_symbol = '[λ](bold darkgrey)' # The 'success_symbol' segment is being set to '➜' with the color 'bold green'
+#error_symbol = '[λ](bold darkgrey)' # The 'success_symbol' segment is being set to '➜' with the color 'bold green'
+#
+## Disable the package module, hiding it from the prompt completely
+#[package]
+#disabled = true
+#
+#[git_metrics]
+#disabled=true
+#
+#[git_branch]
+#symbol= ''
+#format= '[$branch(:$remote_branch)](darkgrey) '
+#
+#
+#[git_status]
+#ahead = '⇡${count}'
+#diverged = '⇕⇡${ahead_count}⇣${behind_count}'
+#behind = '⇣${count}'
+#staged = '[++\($count\)](green)'
+#modified = '[++\($count\)](red)'
+#deleted =''
+#
+#[java]
+#format =''
+#
+#[maven]
+#disabled=true

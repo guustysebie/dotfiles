@@ -1,0 +1,4 @@
+# Copy to ~/.gitconfig.local and fill in. Not tracked in the dotfiles repo.
+[user]
+	name = Your Name
+	email = you@example.com

@@ -1,0 +1,74 @@
+# Identity (name / email) lives in ~/.gitconfig.local, see templates/gitconfig.local.example
+[include]
+	path = ~/.gitconfig.local
+
+[core]
+	autocrlf = input
+	safecrlf = false
+	packedGitLimit = 2048m
+	packedGitWindowSize = 2048m
+	pager = nvim -R
+	editor = nvim
+	fsmonitor = true
+	untrackedCache = true
+[column]
+	ui = auto
+[color]
+	pager = no
+[help]
+	autocorrect = prompt
+
+[branch]
+	autosetupmerge = always
+	autosetuprebase = always
+	sort = -committerdate
+[branch "develop"]
+	rebase = true
+[pull]
+	rebase = true
+[push]
+	default = simple
+	autoSetupRemote = true
+	followTags = true
+[fetch]
+	prune = true
+	pruneTags = true
+	all = true
+[rebase]
+	instructionFormat = (%an) %s
+[commit]
+	verbose = true
+[rerere]
+	enabled = true
+	autoupdate = true
+
+[merge]
+	conflictstyle = zdiff3
+[diff]
+	tool = nvimdiff
+	algorithm = histogram
+	colorMoved = plain
+	mnemonicPrefix = true
+	renames = true
+[apply]
+	whitespace = nowarn
+
+[http]
+	postBuffer = 1048576000
+[pack]
+	packSizeLimit = 2048m
+	windowMemory = 2048m
+
+[alias]
+	ignore = "!gi() { curl -L -s https://www.gitignore.io/api/$@ ;}; gi"
+
+[url "https://github.com/"]
+	insteadOf = git://github.com/
+[url "https://guustysebie@"]
+	insteadOf = git://
+[credential "https://github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !/usr/bin/gh auth git-credential

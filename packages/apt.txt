@@ -1,0 +1,45 @@
+# Packages from the Ubuntu archive (tested on Ubuntu 26.04). One per line, '#' starts a comment.
+# CLI only: this also runs on machines I ssh into.
+
+# Build tools (also needed to build neovim from source)
+build-essential
+cmake
+ninja-build
+gettext
+curl
+wget
+zip
+unzip
+ca-certificates
+gnupg
+
+# Shell and terminal (xclip / wl-clipboard: system clipboard for tmux and the cb alias)
+zsh
+tmux
+xclip
+xsel
+wl-clipboard
+
+# CLI tools
+git
+gh
+ripgrep
+fd-find
+jq
+htop
+ncdu
+tree
+fastfetch
+arp-scan
+libplist-utils
+
+# Languages and runtimes (Java and Maven come from SDKMAN, Rust from rustup)
+lua5.4
+luarocks
+npm
+dotnet-sdk-10.0
+libicu-dev
+libgdiplus
+
+# PDF tooling
+ghostscript

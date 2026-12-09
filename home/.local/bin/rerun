@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Repeats a command N times, stopping at the first failure.
+# Every "%i" in the command is replaced by the current run number (1..N).
+# Commands run with pipefail, so a failure anywhere in a pipe stops the loop.
+#
+# Usage:
+#   rerun <count> '<command>'
+#
+# Quote the command so redirects and pipes are applied per run, e.g.:
+#   rerun 10 'mvn clean install > /tmp/log_run%i_.txt'
+
+set -u
+
+if [[ $# -lt 2 ]]; then
+    echo "Usage: rerun <count> '<command>'  (%i is replaced by the run number)" >&2
+    exit 2
+fi
+
+count="$1"
+shift
+
+if ! [[ "$count" =~ ^[0-9]+$ ]] || [[ "$count" -lt 1 ]]; then
+    echo "rerun: count must be a positive integer, got '$count'" >&2
+    exit 2
+fi
+
+command_template="$*"
+
+for ((i = 1; i <= count; i++)); do
+    command="${command_template//%i/$i}"
+    echo ">>> [rerun $i/$count] $command" >&2
+
+    bash -o pipefail -c "$command"
+    exit_code=$?
+
+    if [[ $exit_code -ne 0 ]]; then
+        echo ">>> [rerun] run $i/$count failed with exit code $exit_code, stopping" >&2
+        exit "$exit_code"
+    fi
+done
+
+echo ">>> [rerun] all $count runs succeeded" >&2

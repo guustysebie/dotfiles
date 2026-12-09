@@ -1,0 +1,5 @@
+# Copy to ~/.profile.local. Machine or work specific aliases, environment variables
+# and anything that should not end up in the public dotfiles repo.
+#
+# export SOME_TOKEN_DIR="$HOME/secrets"
+# alias cdw="cd $HOME/work"

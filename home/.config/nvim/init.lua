@@ -114,6 +114,24 @@ vim.keymap.set('n', '<leader>ff', pick.builtin.files, { desc = 'Pick find files'
 vim.keymap.set('n', '<leader>fg', pick.builtin.grep_live, { desc = 'Pick live grep' })
 vim.keymap.set('n', '<leader>fb', pick.builtin.buffers, { desc = 'Pick buffers' })
 vim.keymap.set('n', '<leader>fh', pick.builtin.help, { desc = 'Pick help tags' })
+-- pick a file from `git status` (modified, staged, untracked), shows the status letters
+vim.keymap.set('n', '<leader>fs', function()
+    local root = vim.fs.root(0, '.git') or vim.fn.getcwd()
+    pick.builtin.cli({
+        command = { 'git', '-c', 'core.quotePath=false', 'status', '--porcelain', '--untracked-files=all' },
+        postprocess = function(lines)
+            local items = {}
+            for _, line in ipairs(lines) do
+                if line ~= '' then
+                    -- renames look like "R  old -> new", we want the new path
+                    local path = line:sub(4):gsub('^.* %-> ', '')
+                    table.insert(items, { text = line, path = root .. '/' .. path })
+                end
+            end
+            return items
+        end,
+    }, { source = { name = 'Git status', cwd = root } })
+end, { desc = 'Pick git status files' })
 
 -- mini.clue shows a popup with the available keys after pressing a trigger key (like <leader>)
 local clue = require('mini.clue')

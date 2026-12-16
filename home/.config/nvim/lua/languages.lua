@@ -106,13 +106,10 @@ end
 
 -- Keep the eclipse metadata (.project, .classpath, .settings) in the jdtls workspace
 -- instead of writing it into every project directory.
+-- jdtls only reads this as a java system property, setting it in the lsp settings does nothing.
 vim.lsp.config('jdtls', {
-    settings = {
-        java = {
-            import = {
-                generatesMetadataFilesAtProjectRoot = false,
-            },
-        },
+    cmd_env = {
+        JAVA_TOOL_OPTIONS = '-Djava.import.generatesMetadataFilesAtProjectRoot=false',
     },
 })
 

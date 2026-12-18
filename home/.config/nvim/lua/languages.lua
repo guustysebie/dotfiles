@@ -75,7 +75,7 @@ vim.api.nvim_create_autocmd('FileType', {
 
 -- ============================== LSP =============================
 vim.diagnostic.config({
-    virtual_text = true,    -- show the diagnostic message at the end of the line
+    virtual_lines = true,   -- show the diagnostic message on its own line below the line
     severity_sort = true,
 })
 

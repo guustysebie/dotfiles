@@ -26,6 +26,12 @@ Then:
 ~/dotfiles/install.sh update
 ```
 
+You don't even have to remember that: like oh-my-zsh, a new shell asks `Update now? [Y/n]` when new
+commits are on GitHub (`lib/check-for-update.zsh`). It fetches in the background at most once a day,
+so the shell start doesn't wait for the network. Answer `n` and it only asks again when more commits
+come in. Turn it off with `DOTFILES_UPDATE_DISABLED=1` in `~/.profile.local`, change how often it
+fetches with `DOTFILES_UPDATE_INTERVAL_DAYS`.
+
 That's all there is to remember. It pulls the latest version from GitHub and runs every step again,
 so changed configs, new config files, new packages and new tools all land on the machine. Steps skip
 whatever is already installed, so it's quick when nothing changed.

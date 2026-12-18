@@ -57,6 +57,9 @@ vim.cmd.colorscheme("default-plus")
 -- open netrw
 vim.keymap.set("n", "<leader>pv", vim.cmd.Ex, { desc = 'Open netrw' })
 
+-- yiw / diw / viw also take a full ticket id like DEVSIX-10394 -> lua/ticket-textobject.lua
+require('ticket-textobject')
+
 -- ============================== PLUGINS =============================
 -- Managed by the built-in vim.pack; versions are pinned in nvim-pack-lock.json
 -- Update with :lua vim.pack.update()

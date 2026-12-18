@@ -188,10 +188,24 @@ vim.api.nvim_create_autocmd('BufEnter', {
     pattern = 'term://*',
     command = 'startinsert',
 })
--- <A-h/j/k/l> moves between windows, also straight out of a terminal
+-- <A-h/j/k/l> moves between windows, also straight out of a terminal.
+-- At the edge of neovim it moves on to the next tmux pane (tmux sends <A-h/j/k/l> to nvim, see ~/.tmux.conf)
+local tmux_direction = { h = 'L', j = 'D', k = 'U', l = 'R' }
+-- Returns the keys that move to the window in the direction of `key`, or moves to the tmux pane
+-- (and returns nothing) when there is no window in that direction
+local function go_to_window(key, window_keys)
+    return function()
+        if vim.fn.winnr(key) == vim.fn.winnr() and vim.env.TMUX then
+            vim.fn.system({ 'tmux', 'select-pane', '-' .. tmux_direction[key] })
+            return ''
+        end
+        return window_keys .. key
+    end
+end
 for _, key in ipairs({ 'h', 'j', 'k', 'l' }) do
-    vim.keymap.set('n', '<A-' .. key .. '>', '<C-w>' .. key, { desc = 'Go to window ' .. key })
-    vim.keymap.set('t', '<A-' .. key .. '>', [[<C-\><C-n><C-w>]] .. key, { desc = 'Go to window ' .. key })
+    local options = { expr = true, desc = 'Go to window ' .. key }
+    vim.keymap.set('n', '<A-' .. key .. '>', go_to_window(key, '<C-w>'), options)
+    vim.keymap.set('t', '<A-' .. key .. '>', go_to_window(key, [[<C-\><C-n><C-w>]]), options)
 end
 -- open a small terminal
 vim.keymap.set("n", "<leader>ts", function() 

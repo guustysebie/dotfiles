@@ -25,8 +25,11 @@ git
 gh
 ripgrep
 fd-find
+fzf
+zoxide
 jq
 htop
+btop
 ncdu
 tree
 fastfetch

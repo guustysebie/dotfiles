@@ -62,7 +62,7 @@ whatever is already installed, so it's quick when nothing changed.
 |-------------------------------|-------------------------------------------------------------------|
 | `home/.zshrc`, `.zshenv`      | zsh with oh-my-zsh (git plugin), starship prompt, SDKMAN, cargo   |
 | `home/.profile`               | PATH, environment, aliases; sources `~/.profile.local`            |
-| `home/.tmux.conf`             | `C-a` prefix, vi copy mode, system clipboard + OSC 52 over ssh     |
+| `home/.tmux.conf`             | `C-a` prefix, vi copy mode, system clipboard + OSC 52 over ssh, `Alt-h/j/k/l` moves between panes and nvim windows |
 | `home/.gitconfig`             | git defaults (rebase on pull, zdiff3, rerere, ...); identity in `~/.gitconfig.local` |
 | `home/.config/git/ignore`     | global gitignore                                                  |
 | `home/.config/starship.toml`  | minimal prompt: path, branch, status, `λ`                         |
@@ -73,6 +73,15 @@ whatever is already installed, so it's quick when nothing changed.
 | `home/.local/bin/rerun`       | `rerun <count> '<command>'`: repeat a command until it fails       |
 | `packages/`                   | apt, snap and SDKMAN package lists                                |
 | `test/`                       | runs the whole install in a fresh Ubuntu container                |
+
+## fzf
+
+- `Ctrl-R`: search the shell history
+- `Ctrl-T`: insert a file path
+- `Alt-C`: cd into a directory
+- `git sw`: switch branch
+
+Type a part of the name, `Enter` selects, `Esc` cancels.
 
 ## Neovim
 

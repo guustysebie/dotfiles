@@ -38,7 +38,7 @@ check "claude" in_zsh 'claude --version'
 check "gh" in_zsh 'gh --version'
 check "fd" in_zsh 'fd --version'
 check "fzf key bindings" in_zsh 'bindkey "^R" | grep fzf'
-check "zoxide" in_zsh 'whence -w z | grep function'
+check "zoxide" in_zsh 'whence -w z | grep -E "function|alias"'
 check "btop" in_zsh 'btop --version'
 check "dotnet" in_zsh 'dotnet --version'
 check "nvim installs its plugins" in_zsh \

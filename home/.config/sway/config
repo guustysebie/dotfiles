@@ -21,10 +21,10 @@ hide_edge_borders smart
 seat seat0 xcursor_theme default 24
 
 #                       border  background text    indicator child_border
-client.focused          #e95420 #e95420    #ffffff #f7a07e   #e95420
-client.focused_inactive #3c3c3c #3c3c3c    #cccccc #3c3c3c   #3c3c3c
-client.unfocused        #2a2a2a #2a2a2a    #888888 #2a2a2a   #2a2a2a
-client.urgent           #c7162b #c7162b    #ffffff #c7162b   #c7162b
+client.focused          #ed6f6f #ed6f6f    #2a1e1e #f4a8a8   #ed6f6f
+client.focused_inactive #3d3434 #3d3434    #e2d6d6 #3d3434   #3d3434
+client.unfocused        #2b2525 #2b2525    #a39393 #2b2525   #2b2525
+client.urgent           #c94f5a #c94f5a    #f5ecec #c94f5a   #c94f5a
 
 # --- Input -------------------------------------------------------------------------------------
 
@@ -42,7 +42,10 @@ exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSO
 
 exec mako
 exec nm-applet --indicator
-exec dex --autostart --environment sway
+# Autostart only my own entries (~/.config/autostart, e.g. JetBrains Toolbox). The system ones in
+# /etc/xdg/autostart belong to GNOME/KDE/XFCE (power managers, lockers, kdeconnect, ...): one of
+# them broke the keyboard on the text console after sway quit, and they kept running after it.
+exec dex --autostart --environment sway --search-paths ~/.config/autostart
 
 # Lock after 10 minutes, screen off after 15, always lock before suspend
 exec swayidle -w \
@@ -154,12 +157,12 @@ bar {
     tray_padding 2
     colors {
         background #1e1e1e
-        statusline #cccccc
-        separator  #555555
-        focused_workspace  #e95420 #e95420 #ffffff
-        active_workspace   #3c3c3c #3c3c3c #ffffff
-        inactive_workspace #1e1e1e #1e1e1e #888888
-        urgent_workspace   #c7162b #c7162b #ffffff
+        statusline #e2d6d6
+        separator  #5a4c4c
+        focused_workspace  #ed6f6f #ed6f6f #2a1e1e
+        active_workspace   #3d3434 #3d3434 #f5ecec
+        inactive_workspace #1e1e1e #1e1e1e #a39393
+        urgent_workspace   #c94f5a #c94f5a #f5ecec
     }
 }
 

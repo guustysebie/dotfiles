@@ -4,8 +4,8 @@ general {
     output_format = "i3bar"
     colors = true
     color_good = "#87d787"
-    color_degraded = "#f7a07e"
-    color_bad = "#c7162b"
+    color_degraded = "#f4a8a8"
+    color_bad = "#c94f5a"
     interval = 5
 }
 

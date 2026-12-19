@@ -23,9 +23,9 @@ ALL_STEPS=(packages docker tools link shell)
 # Directories (relative to home/) that are symlinked as a whole instead of file by file,
 # so files the program creates itself (e.g. nvim-pack-lock.json) end up in the repo.
 LINKED_DIRS=(.config/nvim)
-# Directories (relative to home/) that belong to GUI applications: skipped by the link step and
-# linked as a whole by the gui step.
-GUI_DIRS=(.config/ghostty .config/sway .config/i3status .config/fuzzel .config/mako .config/xdg-desktop-portal)
+# Directories and files (relative to home/) that belong to GUI applications: skipped by the link
+# step and linked as a whole by the gui step.
+GUI_DIRS=(.config/ghostty .config/sway .config/i3status .config/fuzzel .config/mako .config/xdg-desktop-portal .local/bin/gui)
 
 log() {
     printf '\n\033[1;34m==> %s\033[0m\n' "$*"

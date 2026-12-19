@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Sets up my CLI environment and dotfiles on an Ubuntu machine, also on machines I ssh into.
-# No GUI applications are installed (the ghostty config is linked, ghostty itself is not installed).
+# GUI applications are only installed with the optional gui step.
 #
 # Usage: ./install.sh [step...]
 #   update    pull the latest dotfiles and run all steps below again (use this to stay up to date)
@@ -11,7 +11,8 @@
 #   link      symlink everything in home/ into $HOME (existing files are backed up),
 #             the directories in LINKED_DIRS are linked as a whole
 #   shell     make zsh the login shell
-# Without arguments all steps except update run in the order above. Every step can be rerun safely.
+#   gui       (optional) Ghostty terminal with my config, linked from home/.config/ghostty
+# Without arguments all steps except update and gui run in the order above. Every step can be rerun safely.
 
 set -euo pipefail
 
@@ -21,6 +22,9 @@ ALL_STEPS=(packages docker tools link shell)
 # Directories (relative to home/) that are symlinked as a whole instead of file by file,
 # so files the program creates itself (e.g. nvim-pack-lock.json) end up in the repo.
 LINKED_DIRS=(.config/nvim)
+# Directories (relative to home/) that belong to GUI applications: skipped by the link step and
+# linked as a whole by the gui step.
+GUI_DIRS=(.config/ghostty)
 
 log() {
     printf '\n\033[1;34m==> %s\033[0m\n' "$*"
@@ -216,6 +220,9 @@ step_link() {
         link_into_home "$linked_dir" "$backup_suffix"
         find_args+=(-path "$DOTFILES_DIR/home/$linked_dir" -prune -o)
     done
+    for linked_dir in "${GUI_DIRS[@]}"; do
+        find_args+=(-path "$DOTFILES_DIR/home/$linked_dir" -prune -o)
+    done
 
     local source_file
     while IFS= read -r -d '' source_file; do
@@ -240,6 +247,29 @@ step_shell() {
     sudo chsh -s "$zsh_path" "$(id -un)"
 }
 
+step_gui() {
+    log "ghostty"
+    # The config uses the Ubuntu Sans Mono font, part of fonts-ubuntu
+    if apt-cache show fonts-ubuntu > /dev/null 2>&1; then
+        sudo apt-get install -y fonts-ubuntu
+    fi
+    if ! has ghostty; then
+        if ! has snap; then
+            warn "snap not found, install ghostty yourself (https://ghostty.org/docs/install/binary)"
+        else
+            sudo snap install ghostty --classic
+        fi
+    fi
+
+    log "linking GUI configs into $HOME"
+    local backup_suffix
+    backup_suffix=".bak.$(date +%Y%m%d%H%M%S)"
+    local gui_dir
+    for gui_dir in "${GUI_DIRS[@]}"; do
+        link_into_home "$gui_dir" "$backup_suffix"
+    done
+}
+
 step_update() {
     log "pulling the latest dotfiles"
     # --autostash / --rebase: local edits and commits made on this machine don't block the pull
@@ -257,7 +287,7 @@ main() {
     local step
     for step in "${steps[@]}"; do
         if ! declare -F "step_$step" > /dev/null; then
-            echo "unknown step '$step', valid steps: update ${ALL_STEPS[*]}" >&2
+            echo "unknown step '$step', valid steps: update ${ALL_STEPS[*]} gui" >&2
             exit 2
         fi
     done

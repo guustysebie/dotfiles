@@ -1,7 +1,8 @@
 # dotfiles
 
 My Linux CLI setup (Ubuntu 26.04). One script installs the tools and links the configs, on my own
-machine as well as on machines I ssh into. No GUI applications are installed.
+machine as well as on machines I ssh into. GUI applications (Ghostty) are only installed with the
+optional `gui` step.
 
 ## New machine
 
@@ -56,6 +57,12 @@ whatever is already installed, so it's quick when nothing changed.
 ./install.sh shell      # make zsh the login shell
 ```
 
+Optional, not part of the default run (run it once on a desktop machine):
+
+```sh
+./install.sh gui        # Ghostty (snap) + Ubuntu Sans Mono font, links ~/.config/ghostty as one directory
+```
+
 ## What is in here
 
 | Path                          | What                                                              |
@@ -66,7 +73,7 @@ whatever is already installed, so it's quick when nothing changed.
 | `home/.gitconfig`             | git defaults (rebase on pull, zdiff3, rerere, ...); identity in `~/.gitconfig.local` |
 | `home/.config/git/ignore`     | global gitignore                                                  |
 | `home/.config/starship.toml`  | minimal prompt: path, branch, status, `λ`                         |
-| `home/.config/ghostty/`       | Ghostty terminal config and theme (Ghostty itself is not installed) |
+| `home/.config/ghostty/`       | Ghostty terminal config and theme (linked and installed by the `gui` step) |
 | `home/.config/gh/config.yml`  | GitHub CLI settings (no tokens, those live in `hosts.yml`)        |
 | `home/.config/nvim/`          | neovim config (see below)                                         |
 | `home/.ideavimrc`             | IdeaVim for all JetBrains IDEs, including which shortcuts go to Vim |

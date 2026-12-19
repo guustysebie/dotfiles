@@ -8,7 +8,7 @@
 #                    memory and the GPU in the background.
 #   gui boot-tty     boot into a text console from now on, no GNOME login screen
 #   gui boot-gnome   boot into the GNOME login screen again (undoes boot-tty)
-#   gui gnome        start the GNOME login screen again (after quitting sway with $mod+Shift+e)
+#   gui gnome        start the GNOME login screen again (after quitting sway with $mod+Shift+e, y)
 #
 # Machine specific sway settings (outputs, keyboard layout, ...) go in ~/.config/sway.local.
 

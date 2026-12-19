@@ -72,7 +72,7 @@ uses what 1.9 has, so it looks the same on every machine. It is not a login scre
 a text console and start it yourself.
 
 1. `Ctrl+Alt+F3` (from GNOME or its login screen), log in.
-2. `gui`: stops GNOME (gdm) when it runs and starts sway. Quit with `Super+Shift+e`.
+2. `gui`: stops GNOME (gdm) when it runs and starts sway. Quit with `Super+Shift+e`, then `y`.
 3. `gui gnome` starts the GNOME login screen again.
 
 `gui boot-tty` makes the machine boot into a text console instead of the GNOME login screen,

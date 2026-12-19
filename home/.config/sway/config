@@ -62,7 +62,17 @@ bindsym $mod+d exec $menu
 bindsym $mod+Shift+q kill
 bindsym $mod+Shift+x exec $lock
 bindsym $mod+Shift+c reload
-bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit sway? This ends your session.' -B 'Yes, exit sway' 'swaymsg exit'
+# Exit with the keyboard only: confirm with y. Not with swaynag's button: clicking it with the UHK's
+# mouse keys quits sway mid-press, and the UHK then types repeated, jumbled keys on the text
+# console until it is replugged. --release: quit once y is let go, not while it is still held.
+set $exit_mode "Exit sway? y: yes, n/Escape: cancel"
+mode $exit_mode {
+    bindsym --release y exit
+    bindsym n mode "default"
+    bindsym Escape mode "default"
+    bindsym Return mode "default"
+}
+bindsym $mod+Shift+e mode $exit_mode
 
 # Screenshots go to the clipboard: Print = region, Shift+Print = whole screen
 bindsym Print exec grim -g "$(slurp)" - | wl-copy

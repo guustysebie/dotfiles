@@ -19,6 +19,26 @@ die() {
     exit 1
 }
 
+reset_usb_keyboards() {
+    # After sway quits, keys typed on the console come out repeated and jumbled ("gui" becomes
+    # "gggguuuii") until the keyboard is unplugged and plugged in again. usbreset does the same.
+    # -n: never ask for a password, typing one is impossible at this point. `install.sh gui`
+    # allows usbreset without one.
+    local link input_dev usb_dev
+    local -A done_devs=()
+    for link in /dev/input/by-id/usb-*-event-kbd; do
+        [[ -e "$link" ]] || continue
+        input_dev="$(basename "$(readlink -f "$link")")"
+        usb_dev="$(readlink -f "/sys/class/input/$input_dev/device")"
+        while [[ "$usb_dev" != / && ! -f "$usb_dev/busnum" ]]; do usb_dev="${usb_dev%/*}"; done
+        [[ -f "$usb_dev/busnum" && -z "${done_devs[$usb_dev]:-}" ]] || continue
+        done_devs[$usb_dev]=1
+        if ! sudo -n usbreset "$(printf '%03d/%03d' "$(< "$usb_dev/busnum")" "$(< "$usb_dev/devnum")")"; then
+            echo "Could not reset the keyboard: run '~/dotfiles/install.sh gui' once to allow usbreset without a password, or replug it."
+        fi
+    done
+}
+
 start_sway() {
     command -v sway > /dev/null || die "sway is not installed, run: ~/dotfiles/install.sh gui"
 
@@ -61,13 +81,8 @@ start_sway() {
     fi
 
     # Sway's log goes to the journal: journalctl --user -t sway -b
-    # stdin is /dev/null: otherwise sway and every program it starts inherit the console, and
-    # whatever they write to it (terminal queries, ...) or the keys that reach it come out as
-    # garbage typed at the shell prompt once sway quits.
-    systemd-cat --identifier=sway sway "${sway_args[@]}" < /dev/null || true
-    # Throw away input that still reached the console while sway ran, and undo any mode changes
-    read -r -s -t 0.2 -n 100000 _ < /dev/tty || true
-    stty sane < /dev/tty || true
+    systemd-cat --identifier=sway sway "${sway_args[@]}" || true
+    reset_usb_keyboards
     echo "sway stopped. 'gui' starts it again, 'gui gnome' starts the GNOME login screen."
 }
 
@@ -84,4 +99,7 @@ case "${1:-start}" in
     gnome) sudo systemctl start display-manager.service ;;
     -h | --help | help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
     *) die "unknown command '$1', see: gui --help" ;;
-esac
+# `; exit` on the same line: bash reads a script bit by bit while it runs, so if this file changes
+# while sway runs (git pull, an edit), bash would go on after sway quits by running whatever text
+# now sits at its old position in the file. With exit parsed together with the case it never does.
+esac; exit

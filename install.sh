@@ -280,6 +280,20 @@ step_gui() {
         sudo apt-get install -y ghostty
     fi
 
+    # After sway quits, `gui` resets the USB keyboards with usbreset (keys typed on the console
+    # come out repeated otherwise), and typing a sudo password is impossible at that point:
+    # allow usbreset without one
+    log "sudo rule: usbreset without a password"
+    local sudoers_rule
+    sudoers_rule="$(id -un) ALL=(root) NOPASSWD: $(command -v usbreset || echo /usr/bin/usbreset)"
+    if [[ "$(sudo cat /etc/sudoers.d/usbreset 2> /dev/null)" != "$sudoers_rule" ]]; then
+        # Written under a name with a dot first (sudo skips those) and checked with visudo, so
+        # a broken rule never locks sudo
+        printf '%s\n' "$sudoers_rule" | sudo tee /etc/sudoers.d/usbreset.tmp > /dev/null
+        sudo chmod 0440 /etc/sudoers.d/usbreset.tmp
+        sudo visudo -cf /etc/sudoers.d/usbreset.tmp && sudo mv /etc/sudoers.d/usbreset.tmp /etc/sudoers.d/usbreset
+    fi
+
     log "linking GUI configs into $HOME"
     local backup_suffix
     backup_suffix=".bak.$(date +%Y%m%d%H%M%S)"

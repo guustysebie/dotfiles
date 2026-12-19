@@ -4,10 +4,10 @@
 #
 # Usage: ./install.sh [step...]
 #   update    pull the latest dotfiles and run all steps below again (use this to stay up to date)
-#   packages  apt packages from packages/apt.txt and snaps from packages/snap.txt
+#   packages  apt packages from packages/apt.txt
 #   docker    Docker engine and CLI
 #   tools     oh-my-zsh, starship, rustup, SDKMAN (+ java/maven), neovim, fennel,
-#             Claude Code, mcw
+#             Claude Code, mcw, scc
 #   link      symlink everything in home/ into $HOME (existing files are backed up),
 #             the directories in LINKED_DIRS are linked as a whole
 #   shell     make zsh the login shell
@@ -63,16 +63,6 @@ step_packages() {
     if has fdfind && ! has fd; then
         ln -sf "$(command -v fdfind)" "$HOME/.local/bin/fd"
     fi
-
-    if ! has snap; then
-        warn "snap not found, skipping $DOTFILES_DIR/packages/snap.txt"
-        return
-    fi
-    log "snap packages"
-    local snap_name
-    for snap_name in $(read_list "$DOTFILES_DIR/packages/snap.txt"); do
-        sudo snap install "$snap_name"
-    done
 }
 
 step_docker() {
@@ -171,6 +161,25 @@ install_claude_code() {
     curl -fsSL https://claude.ai/install.sh | bash
 }
 
+install_scc() {
+    if has scc; then
+        return
+    fi
+    log "scc (latest GitHub release)"
+    local arch
+    case "$(uname -m)" in
+        x86_64) arch=x86_64 ;;
+        aarch64 | arm64) arch=arm64 ;;
+        *)
+            warn "no scc release for $(uname -m), skipping it"
+            return
+            ;;
+    esac
+    mkdir -p "$HOME/.local/bin"
+    curl -fsSL "https://github.com/boyter/scc/releases/latest/download/scc_Linux_${arch}.tar.gz" \
+        | tar -xz -C "$HOME/.local/bin" scc
+}
+
 install_mcw() {
     if has mcw || [[ -x "$HOME/.cargo/bin/mcw" ]]; then
         return
@@ -188,6 +197,7 @@ step_tools() {
     install_fennel
     install_claude_code
     install_mcw
+    install_scc
 }
 
 # Symlinks $HOME/<relative_path> to home/<relative_path>, moving whatever is in the way to a backup.
@@ -254,11 +264,14 @@ step_gui() {
         sudo apt-get install -y fonts-ubuntu
     fi
     if ! has ghostty; then
-        if ! has snap; then
-            warn "snap not found, install ghostty yourself (https://ghostty.org/docs/install/binary)"
-        else
-            sudo snap install ghostty --classic
+        # Ubuntu 26.04+ has ghostty in its own archive, older releases (24.04) get it from the
+        # community PPA https://launchpad.net/~mkasberg/+archive/ubuntu/ghostty-ubuntu
+        if ! apt-cache show ghostty > /dev/null 2>&1; then
+            sudo apt-get install -y software-properties-common
+            sudo add-apt-repository -y ppa:mkasberg/ghostty-ubuntu
+            sudo apt-get update
         fi
+        sudo apt-get install -y ghostty
     fi
 
     log "linking GUI configs into $HOME"

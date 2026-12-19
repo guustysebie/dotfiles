@@ -48,10 +48,10 @@ whatever is already installed, so it's quick when nothing changed.
 `./install.sh` without arguments runs all of these, every step can also be run on its own:
 
 ```sh
-./install.sh packages   # apt packages (packages/apt.txt) and snaps (packages/snap.txt)
+./install.sh packages   # apt packages (packages/apt.txt)
 ./install.sh docker     # Docker engine and CLI
 ./install.sh tools      # oh-my-zsh, starship, rustup, SDKMAN + java/maven, neovim, fennel,
-                        # Claude Code, mcw
+                        # Claude Code, mcw, scc
 ./install.sh link       # symlink home/ into $HOME, existing files are moved to <file>.bak.<date>
                         # (~/.config/nvim is linked as one directory)
 ./install.sh shell      # make zsh the login shell
@@ -60,7 +60,7 @@ whatever is already installed, so it's quick when nothing changed.
 Optional, not part of the default run (run it once on a desktop machine):
 
 ```sh
-./install.sh gui        # Ghostty (snap) + Ubuntu Sans Mono font, links ~/.config/ghostty as one directory
+./install.sh gui        # Ghostty (apt, PPA on 24.04) + Ubuntu Sans Mono font, links ~/.config/ghostty as one directory
 ```
 
 ## What is in here
@@ -78,7 +78,7 @@ Optional, not part of the default run (run it once on a desktop machine):
 | `home/.config/nvim/`          | neovim config (see below)                                         |
 | `home/.ideavimrc`             | IdeaVim for all JetBrains IDEs, including which shortcuts go to Vim |
 | `home/.local/bin/rerun`       | `rerun <count> '<command>'`: repeat a command until it fails       |
-| `packages/`                   | apt, snap and SDKMAN package lists                                |
+| `packages/`                   | apt and SDKMAN package lists                                      |
 | `test/`                       | runs the whole install in a fresh Ubuntu container                |
 
 ## fzf

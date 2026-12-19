@@ -1,2 +1,0 @@
-# Snap packages, '#' starts a comment. Skipped when snapd is not available.
-scc

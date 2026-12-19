@@ -5,7 +5,7 @@
 -- * nvim-lspconfig only provides the default server configs, they are enabled with vim.lsp.enable()
 -- * nvim-treesitter installs the parsers for languages that do not ship with neovim
 --
--- Requirements: a JDK (21+) for jdtls, the dotnet sdk for roslyn and a C compiler for the parsers.
+-- Requirements: a JDK (25+) for jdtls (see JDTLS_MIN_JAVA_VERSION), the dotnet sdk for roslyn and a C compiler for the parsers.
 --
 -- Default LSP keymaps of neovim (see :help lsp-defaults):
 --   K hover, grn rename, gra code action, grr references, gri implementation,
@@ -23,7 +23,12 @@ local TREESITTER_PARSERS = { 'java', 'c_sharp' }
 
 -- ============================== MASON =============================
 -- also puts the mason bin directory on $PATH so neovim can find the servers
-require('mason').setup()
+require('mason').setup({
+    registries = {
+        'lua:mason-overrides', -- local fixes for broken upstream packages, see lua/mason-overrides/
+        'github:mason-org/mason-registry',
+    },
+})
 
 local function install_treesitter_parsers()
     -- does nothing for parsers that are already installed

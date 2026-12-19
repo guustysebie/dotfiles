@@ -52,6 +52,8 @@ open_in_browser() {
 # Git
 alias gca="git commit -a"
 alias gcam="git commit -a --amend"
+alias gd="git diff"
+alias gdf="git diff --staged"
 alias reb="git rebase -i origin/develop~2"
 # copy the current branch name to the clipboard
 alias cb='get_git_branch | tr -d "\n" | xclip -selection clipboard'

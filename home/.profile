@@ -81,9 +81,16 @@ orb() {
     open_in_browser "$repo_url/tree/$branch"
 }
 
+
+
 # Navigation
 alias cdu="cd .."
 alias todo="nvim ~/.todo.txt"
+
+alias vim="nvim"
+alias vi="nvim"
+
+
 
 if [ -f "$HOME/.profile.local" ]; then
     . "$HOME/.profile.local"

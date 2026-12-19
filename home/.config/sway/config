@@ -42,10 +42,6 @@ exec dbus-update-activation-environment --systemd DISPLAY WAYLAND_DISPLAY SWAYSO
 
 exec mako
 exec nm-applet --indicator
-# Autostart only my own entries (~/.config/autostart, e.g. JetBrains Toolbox). The system ones in
-# /etc/xdg/autostart belong to GNOME/KDE/XFCE (power managers, lockers, kdeconnect, ...): one of
-# them broke the keyboard on the text console after sway quit, and they kept running after it.
-exec dex --autostart --environment sway --search-paths ~/.config/autostart
 
 # Lock after 10 minutes, screen off after 15, always lock before suspend
 exec swayidle -w \

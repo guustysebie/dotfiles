@@ -18,5 +18,4 @@ brightnessctl
 playerctl
 wireplumber              # wpctl for the volume keys
 network-manager-gnome    # nm-applet in the tray
-dex                      # starts the XDG autostart entries
 fonts-ubuntu             # Ubuntu Sans Mono, used by sway, ghostty, fuzzel and mako

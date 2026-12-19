@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Starts my sway desktop (Wayland, i3 compatible) from a text console, in place of GNOME.
+# Install it with `~/dotfiles/install.sh gui`.
+#
+# Usage:
+#   gui              start sway. Log in on a text console first (Ctrl+Alt+F3 when GNOME runs).
+#                    A running GNOME login screen/session is stopped first, so it doesn't use
+#                    memory and the GPU in the background.
+#   gui boot-tty     boot into a text console from now on, no GNOME login screen
+#   gui boot-gnome   boot into the GNOME login screen again (undoes boot-tty)
+#   gui gnome        start the GNOME login screen again (after quitting sway with $mod+Shift+e)
+#
+# Machine specific sway settings (outputs, keyboard layout, ...) go in ~/.config/sway.local.
+
+set -euo pipefail
+
+die() {
+    printf '\033[1;31m%s\033[0m\n' "$*" >&2
+    exit 1
+}
+
+start_sway() {
+    command -v sway > /dev/null || die "sway is not installed, run: ~/dotfiles/install.sh gui"
+
+    if [[ -n "${WAYLAND_DISPLAY:-}" || -n "${DISPLAY:-}" ]]; then
+        die "already in a graphical session. Press Ctrl+Alt+F3, log in on the console and run gui there."
+    fi
+    if [[ -n "${SSH_CONNECTION:-}" || -z "${XDG_VTNR:-}" ]]; then
+        die "gui needs a local text console (Ctrl+Alt+F3), not an ssh session."
+    fi
+
+    # Replace GNOME: stopping the display manager ends the GNOME login screen and session
+    if systemctl is-active --quiet display-manager.service; then
+        echo "Stopping the GNOME login screen and session (gdm), 'gui gnome' brings it back."
+        sudo systemctl stop display-manager.service
+    fi
+
+    # Sway doesn't read the system keyboard layout, take it from /etc/default/keyboard
+    # (set with `sudo dpkg-reconfigure keyboard-configuration`) unless ~/.config/sway.local sets one
+    if [[ -r /etc/default/keyboard ]]; then
+        # shellcheck disable=SC1091
+        source /etc/default/keyboard
+        export XKB_DEFAULT_MODEL="${XKBMODEL:-}"
+        export XKB_DEFAULT_LAYOUT="${XKBLAYOUT:-}"
+        export XKB_DEFAULT_VARIANT="${XKBVARIANT:-}"
+        export XKB_DEFAULT_OPTIONS="${XKBOPTIONS:-}"
+    fi
+
+    export XDG_SESSION_TYPE=wayland
+    export XDG_CURRENT_DESKTOP=sway
+    export XDG_SESSION_DESKTOP=sway
+    # Native Wayland for Qt and Electron apps (VS Code, Slack, ...), X11 when they can't
+    export QT_QPA_PLATFORM="wayland;xcb"
+    export ELECTRON_OZONE_PLATFORM_HINT=auto
+    export _JAVA_AWT_WM_NONREPARENTING=1 # JetBrains IDEs and other Java apps run under Xwayland
+
+    local sway_args=()
+    # The proprietary NVIDIA driver works, but sway refuses it without this flag
+    if [[ -d /sys/module/nvidia_drm ]]; then
+        sway_args+=(--unsupported-gpu)
+    fi
+
+    # Sway's log goes to the journal: journalctl --user -t sway -b
+    systemd-cat --identifier=sway sway "${sway_args[@]}" || true
+    echo "sway stopped. 'gui' starts it again, 'gui gnome' starts the GNOME login screen."
+}
+
+case "${1:-start}" in
+    start) start_sway ;;
+    boot-tty)
+        sudo systemctl set-default multi-user.target
+        echo "Boots into a text console now, log in and run gui. 'gui boot-gnome' undoes this."
+        ;;
+    boot-gnome)
+        sudo systemctl set-default graphical.target
+        echo "Boots into the GNOME login screen again."
+        ;;
+    gnome) sudo systemctl start display-manager.service ;;
+    -h | --help | help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) die "unknown command '$1', see: gui --help" ;;
+esac

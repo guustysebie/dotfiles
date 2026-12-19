@@ -1,0 +1,12 @@
+# Copy to ~/.config/sway.local for settings that only belong to this machine.
+# List outputs and input devices with: swaymsg -t get_outputs / swaymsg -t get_inputs
+
+# Laptop screen at 1.25x, external monitor to its right
+# output eDP-1 scale 1.25 pos 0 0
+# output DP-1 resolution 2560x1440 pos 1536 0
+
+# Keyboard layout when it should differ from /etc/default/keyboard
+# input type:keyboard {
+#     xkb_layout us,be
+#     xkb_options grp:alt_shift_toggle
+# }

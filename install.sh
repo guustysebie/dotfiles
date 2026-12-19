@@ -11,7 +11,8 @@
 #   link      symlink everything in home/ into $HOME (existing files are backed up),
 #             the directories in LINKED_DIRS are linked as a whole
 #   shell     make zsh the login shell
-#   gui       (optional) Ghostty terminal with my config, linked from home/.config/ghostty
+#   gui       (optional) desktop: sway (Wayland, i3 compatible, packages/gui.txt) started with `gui`
+#             from a text console, and the Ghostty terminal; links the configs in GUI_DIRS
 # Without arguments all steps except update and gui run in the order above. Every step can be rerun safely.
 
 set -euo pipefail
@@ -24,7 +25,7 @@ ALL_STEPS=(packages docker tools link shell)
 LINKED_DIRS=(.config/nvim)
 # Directories (relative to home/) that belong to GUI applications: skipped by the link step and
 # linked as a whole by the gui step.
-GUI_DIRS=(.config/ghostty)
+GUI_DIRS=(.config/ghostty .config/sway .config/i3status .config/fuzzel .config/mako .config/xdg-desktop-portal)
 
 log() {
     printf '\n\033[1;34m==> %s\033[0m\n' "$*"
@@ -43,13 +44,12 @@ read_list() {
     grep -vE '^\s*(#|$)' "$1" | sed 's/\s*#.*$//'
 }
 
-step_packages() {
-    log "apt packages"
-    sudo apt-get update
-    # Skip packages this release does not have, otherwise one of them fails the whole install
+# Installs the packages of a package list, skipping the ones this release does not have,
+# otherwise one of them fails the whole install.
+apt_install_list() {
     local package
     local available=()
-    for package in $(read_list "$DOTFILES_DIR/packages/apt.txt"); do
+    for package in $(read_list "$1"); do
         if apt-cache show "$package" > /dev/null 2>&1; then
             available+=("$package")
         else
@@ -57,6 +57,12 @@ step_packages() {
         fi
     done
     sudo apt-get install -y "${available[@]}"
+}
+
+step_packages() {
+    log "apt packages"
+    sudo apt-get update
+    apt_install_list "$DOTFILES_DIR/packages/apt.txt"
 
     # Ubuntu ships fd as fdfind
     mkdir -p "$HOME/.local/bin"
@@ -258,11 +264,11 @@ step_shell() {
 }
 
 step_gui() {
+    log "sway desktop (packages/gui.txt), start it with 'gui' from a text console"
+    sudo apt-get update
+    apt_install_list "$DOTFILES_DIR/packages/gui.txt"
+
     log "ghostty"
-    # The config uses the Ubuntu Sans Mono font, part of fonts-ubuntu
-    if apt-cache show fonts-ubuntu > /dev/null 2>&1; then
-        sudo apt-get install -y fonts-ubuntu
-    fi
     if ! has ghostty; then
         # Ubuntu 26.04+ has ghostty in its own archive, older releases (24.04) get it from the
         # community PPA https://launchpad.net/~mkasberg/+archive/ubuntu/ghostty-ubuntu

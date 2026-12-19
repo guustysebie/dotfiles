@@ -1,0 +1,11 @@
+# Notifications in sway. Reference: man 5 mako
+font=Ubuntu Sans Mono 10
+background-color=#1e1e1e
+text-color=#cccccc
+border-color=#e95420
+border-size=2
+default-timeout=5000
+
+[urgency=critical]
+border-color=#c7162b
+default-timeout=0

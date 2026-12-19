@@ -1,8 +1,8 @@
 # dotfiles
 
 My Linux CLI setup (Ubuntu 26.04). One script installs the tools and links the configs, on my own
-machine as well as on machines I ssh into. GUI applications (Ghostty) are only installed with the
-optional `gui` step.
+machine as well as on machines I ssh into. The desktop (sway) and GUI applications (Ghostty) are only
+installed with the optional `gui` step.
 
 ## New machine
 
@@ -60,8 +60,43 @@ whatever is already installed, so it's quick when nothing changed.
 Optional, not part of the default run (run it once on a desktop machine):
 
 ```sh
-./install.sh gui        # Ghostty (apt, PPA on 24.04) + Ubuntu Sans Mono font, links ~/.config/ghostty as one directory
+./install.sh gui        # sway desktop (packages/gui.txt), Ghostty (apt, PPA on 24.04), Ubuntu Sans Mono
+                        # font; links ~/.config/{sway,i3status,fuzzel,mako,ghostty,xdg-desktop-portal}
 ```
+
+## Desktop (sway)
+
+[sway](https://swaywm.org) is i3 on Wayland: same config language, same keys as my old i3 config.
+Everything comes from the Ubuntu archive (sway 1.9 on 24.04, 1.11 on 26.04) and the config only
+uses what 1.9 has, so it looks the same on every machine. It is not a login screen session: log in on
+a text console and start it yourself.
+
+1. `Ctrl+Alt+F3` (from GNOME or its login screen), log in.
+2. `gui`: stops GNOME (gdm) when it runs and starts sway. Quit with `Super+Shift+e`.
+3. `gui gnome` starts the GNOME login screen again.
+
+`gui boot-tty` makes the machine boot into a text console instead of the GNOME login screen,
+`gui boot-gnome` undoes that. GNOME stays installed either way.
+
+| Keys                     | What                                          |
+|--------------------------|-----------------------------------------------|
+| `Super+Return`           | Ghostty                                       |
+| `Super+d`                | launcher (fuzzel)                             |
+| `Super+j/k/l/;`, arrows  | focus, with `Shift` move                      |
+| `Super+1..0`             | workspace, with `Shift` move window there     |
+| `Super+h` / `Super+v`    | split horizontal / vertical                   |
+| `Super+w` / `s` / `e`    | tabbed / stacked / toggle split               |
+| `Super+f`                | fullscreen                                    |
+| `Super+r`                | resize mode                                   |
+| `Super+Shift+x`          | lock (also after 10 min idle and before suspend) |
+| `Print`, `Shift+Print`   | screenshot of a region / the screen to the clipboard |
+| `Super+Shift+c` / `e`    | reload config / quit                          |
+
+- Machine specific settings (monitors, scaling, other keyboard layout) go in `~/.config/sway.local`,
+  see `templates/sway.local.example`. The keyboard layout comes from `/etc/default/keyboard`.
+- Screen sharing (browser, Teams) goes through `xdg-desktop-portal-wlr`, you pick the screen in a
+  small menu. X11 only applications run under Xwayland.
+- Logs: `journalctl --user -t sway -b`.
 
 ## What is in here
 
@@ -74,6 +109,8 @@ Optional, not part of the default run (run it once on a desktop machine):
 | `home/.config/git/ignore`     | global gitignore                                                  |
 | `home/.config/starship.toml`  | minimal prompt: path, branch, status, `λ`                         |
 | `home/.config/ghostty/`       | Ghostty terminal config and theme (linked and installed by the `gui` step) |
+| `home/.config/sway/`, `i3status/`, `fuzzel/`, `mako/`, `xdg-desktop-portal/` | sway desktop (`gui` step) |
+| `home/.local/bin/gui`         | start sway from a text console in place of GNOME                  |
 | `home/.config/gh/config.yml`  | GitHub CLI settings (no tokens, those live in `hosts.yml`)        |
 | `home/.config/nvim/`          | neovim config (see below)                                         |
 | `home/.ideavimrc`             | IdeaVim for all JetBrains IDEs, including which shortcuts go to Vim |
@@ -115,6 +152,6 @@ that every tool works from a zsh login (`test/verify.sh`). The docker step is sk
 
 Never commit secrets or private settings to this repo. These stay on the machine (or in a password manager):
 
-- `~/.gitconfig.local`, `~/.profile.local`, `~/.config/environment.d/`
+- `~/.gitconfig.local`, `~/.profile.local`, `~/.config/sway.local`, `~/.config/environment.d/`
 - `~/.ssh/`, `~/.gnupg/`, `~/.netrc`, `~/.m2/settings.xml`, `~/.config/gh/hosts.yml`, `~/.docker/config.json`
 - Company managed software (Intune, Defender, Edge) is installed through the company onboarding

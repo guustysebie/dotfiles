@@ -1,4 +1,5 @@
-shell-integration-features = ssh-terminfo
+# ssh: copy the xterm-ghostty terminfo to the remote host, fall back to TERM=xterm-256color when that fails
+shell-integration-features = ssh-terminfo,ssh-env
 
 theme = ubuntu-ptyxis-dark
 font-family = Ubuntu Sans Mono

@@ -1,3 +1,9 @@
+# A terminal this machine has no terminfo for (e.g. xterm-ghostty over ssh on a machine without
+# ghostty) breaks zle, tmux, nvim and clear: fall back to a TERM every machine knows
+if ! infocmp "$TERM" > /dev/null 2>&1; then
+    export TERM=xterm-256color
+fi
+
 # Oh My Zsh, only used for its plugins: the prompt comes from starship (see below)
 export ZSH="$HOME/.oh-my-zsh"
 ZSH_THEME=""

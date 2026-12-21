@@ -12,7 +12,8 @@
 #             the directories in LINKED_DIRS are linked as a whole
 #   shell     make zsh the login shell
 #   gui       (optional) desktop: sway (Wayland, i3 compatible, packages/gui.txt) started with `gui`
-#             from a text console, and the Ghostty terminal; links the configs in GUI_DIRS
+#             from a text console, and the Ghostty terminal (built from source with
+#             install-ghostty.sh on Ubuntu 26.04+); links the configs in GUI_DIRS
 # Without arguments all steps except update and gui run in the order above. Every step can be rerun safely.
 
 set -euo pipefail
@@ -269,14 +270,18 @@ step_gui() {
     apt_install_list "$DOTFILES_DIR/packages/gui.txt"
 
     log "ghostty"
-    if ! has ghostty; then
-        # Ubuntu 26.04+ has ghostty in its own archive, older releases (24.04) get it from the
-        # community PPA https://launchpad.net/~mkasberg/+archive/ubuntu/ghostty-ubuntu
-        if ! apt-cache show ghostty > /dev/null 2>&1; then
-            sudo apt-get install -y software-properties-common
-            sudo add-apt-repository -y ppa:mkasberg/ghostty-ubuntu
-            sudo apt-get update
-        fi
+    # Built from source (install-ghostty.sh) when the release has GTK 4.18+ (Ubuntu 26.04+): the
+    # Ubuntu package is a release behind. Older releases (24.04) cannot build it and get the package
+    # from the community PPA https://launchpad.net/~mkasberg/+archive/ubuntu/ghostty-ubuntu
+    local gtk_version
+    gtk_version="$(apt-cache policy libgtk-4-dev 2>/dev/null | sed -n 's/^ *Candidate: //p')"
+    if [[ -n "$gtk_version" && "$gtk_version" != "(none)" ]] \
+        && dpkg --compare-versions "$gtk_version" ge 4.18; then
+        "$DOTFILES_DIR/install-ghostty.sh"
+    elif ! has ghostty; then
+        sudo apt-get install -y software-properties-common
+        sudo add-apt-repository -y ppa:mkasberg/ghostty-ubuntu
+        sudo apt-get update
         sudo apt-get install -y ghostty
     fi
 

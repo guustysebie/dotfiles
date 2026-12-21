@@ -60,8 +60,11 @@ whatever is already installed, so it's quick when nothing changed.
 Optional, not part of the default run (run it once on a desktop machine):
 
 ```sh
-./install.sh gui        # sway desktop (packages/gui.txt), Ghostty (apt, PPA on 24.04), Ubuntu Sans Mono
-                        # font; links ~/.config/{sway,i3status,fuzzel,mako,ghostty,xdg-desktop-portal}
+./install.sh gui        # sway desktop (packages/gui.txt), Ghostty (built from source on 26.04+, PPA on
+                        # 24.04), Ubuntu Sans Mono font;
+                        # links ~/.config/{sway,i3status,fuzzel,mako,ghostty,xdg-desktop-portal}
+./install-ghostty.sh    # only build Ghostty from the signed release tarball into ~/.local
+                        # (./install-ghostty.sh 1.4.1 for an other version)
 ```
 
 ## Desktop (sway)

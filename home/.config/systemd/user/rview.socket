@@ -1,0 +1,12 @@
+# Listener for rview: files sent with `rview <file>` from an ssh session open on this machine.
+# Enabled by the gui step of install.sh, see ~/.local/bin/rview.
+[Unit]
+Description=rview listener, opens files sent from ssh sessions
+
+[Socket]
+ListenStream=%t/rview.sock
+SocketMode=0600
+Accept=yes
+
+[Install]
+WantedBy=sockets.target

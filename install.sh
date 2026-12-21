@@ -11,22 +11,25 @@
 #   link      symlink everything in home/ into $HOME (existing files are backed up),
 #             the directories in LINKED_DIRS are linked as a whole
 #   shell     make zsh the login shell
+#   sshd      let a new ssh login replace the rview socket of an earlier one (only with an ssh server)
 #   gui       (optional) desktop: sway (Wayland, i3 compatible, packages/gui.txt) started with `gui`
 #             from a text console, and the Ghostty terminal (built from source with
-#             install-ghostty.sh on Ubuntu 26.04+); links the configs in GUI_DIRS
+#             install-ghostty.sh on Ubuntu 26.04+); links the configs in GUI_DIRS and starts the
+#             rview listener (open files from ssh sessions on this machine)
 # Without arguments all steps except update and gui run in the order above. Every step can be rerun safely.
 
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOLS_DIR="$HOME/tools"
-ALL_STEPS=(packages docker tools link shell)
+ALL_STEPS=(packages docker tools link shell sshd)
 # Directories (relative to home/) that are symlinked as a whole instead of file by file,
 # so files the program creates itself (e.g. nvim-pack-lock.json) end up in the repo.
 LINKED_DIRS=(.config/nvim)
 # Directories and files (relative to home/) that belong to GUI applications: skipped by the link
 # step and linked as a whole by the gui step.
-GUI_DIRS=(.config/ghostty .config/sway .config/i3status .config/fuzzel .config/mako .config/xdg-desktop-portal .local/bin/gui)
+GUI_DIRS=(.config/ghostty .config/sway .config/i3status .config/fuzzel .config/mako .config/xdg-desktop-portal .local/bin/gui
+    .local/bin/rview-receive .config/systemd/user/rview.socket .config/systemd/user/rview@.service .config/ssh/rview.conf)
 
 log() {
     printf '\n\033[1;34m==> %s\033[0m\n' "$*"
@@ -264,6 +267,61 @@ step_shell() {
     sudo chsh -s "$zsh_path" "$(id -un)"
 }
 
+# rview (home/.local/bin/rview) forwards /tmp/rview-<user>.sock for every ssh login. Without this
+# setting the socket of an earlier login stays and blocks the forward of the next login.
+step_sshd() {
+    local config=/etc/ssh/sshd_config.d/rview.conf
+    local setting="StreamLocalBindUnlink yes"
+    if [[ ! -x /usr/sbin/sshd || ! -d /etc/ssh/sshd_config.d ]]; then
+        return
+    fi
+    if [[ -f "$config" ]] && grep -qxF "$setting" "$config"; then
+        return
+    fi
+    log "sshd: $setting (needed by rview)"
+    printf '# Installed by ~/dotfiles/install.sh: a new ssh login replaces the rview socket of an earlier one\n%s\n' \
+        "$setting" | sudo tee "$config" > /dev/null
+    if ! sudo /usr/sbin/sshd -t; then
+        sudo rm -f "$config"
+        warn "sshd does not accept $setting, rview only works for the first ssh login"
+        return
+    fi
+    sudo systemctl try-reload-or-restart ssh.service || warn "could not reload sshd, reload it yourself"
+}
+
+# The desktop side of rview: the listener that opens the files and the ssh config that forwards it
+setup_rview_listener() {
+    log "rview listener (rview <file> in an ssh session opens the file here)"
+    if ! systemctl --user daemon-reload || ! systemctl --user enable --now rview.socket; then
+        warn "could not start rview.socket, run 'systemctl --user enable --now rview.socket' in your desktop session"
+    fi
+
+    local ssh_config="$HOME/.ssh/config"
+    local include="Include ~/.config/ssh/rview.conf"
+    if [[ -f "$ssh_config" ]] && grep -qxF "$include" "$ssh_config"; then
+        return
+    fi
+    # Older ssh versions do not know 'Match sessiontype' and would stop on every connection
+    if ! ssh -G -F "$HOME/.config/ssh/rview.conf" localhost < /dev/null > /dev/null 2>&1; then
+        warn "$(ssh -V 2>&1) does not accept ~/.config/ssh/rview.conf (needs OpenSSH 10+), rview cannot send files here"
+        return
+    fi
+    # At the top: an Include after a Host line would only apply to that host
+    mkdir -p -m 700 "$HOME/.ssh"
+    local new_config
+    new_config="$(mktemp)"
+    {
+        printf '%s\n\n' "$include"
+        if [[ -f "$ssh_config" ]]; then
+            cat "$ssh_config"
+        fi
+    } > "$new_config"
+    cat "$new_config" > "$ssh_config"
+    rm -f "$new_config"
+    chmod 600 "$ssh_config"
+    echo "added '$include' to $ssh_config"
+}
+
 step_gui() {
     log "sway desktop (packages/gui.txt), start it with 'gui' from a text console"
     sudo apt-get update
@@ -292,6 +350,8 @@ step_gui() {
     for gui_dir in "${GUI_DIRS[@]}"; do
         link_into_home "$gui_dir" "$backup_suffix"
     done
+
+    setup_rview_listener
 }
 
 step_update() {

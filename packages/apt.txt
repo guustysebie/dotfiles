@@ -35,6 +35,7 @@ tree
 fastfetch
 arp-scan
 libplist-utils
+netcat-openbsd           # nc -U: rview sends files to the machine you ssh from
 
 # Languages and runtimes (Java and Maven come from SDKMAN, Rust from rustup)
 lua5.4

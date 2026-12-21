@@ -1,0 +1,10 @@
+# One instance for every file that rview sends, started by rview.socket.
+[Unit]
+Description=rview, open a file sent from an ssh session
+CollectMode=inactive-or-failed
+
+[Service]
+ExecStart=%h/.local/bin/rview-receive
+StandardInput=socket
+StandardOutput=socket
+StandardError=journal

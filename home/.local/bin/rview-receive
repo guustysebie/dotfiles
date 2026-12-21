@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# The desktop side of rview (see ~/.local/bin/rview): rview.socket starts this once for every
+# connection, with the connection as stdin and stdout.
+# Reads the file name (first line) and the file contents, saves them in $XDG_RUNTIME_DIR/rview and
+# opens the file with xdg-open. The reply on stdout is shown by rview in the ssh session.
+
+set -euo pipefail
+
+if ! IFS= read -r name; then
+    echo "rview: no file name received"
+    exit 1
+fi
+
+# Only keep a safe base name: no directories, no leading dots or dashes, no special characters
+name="${name##*/}"
+name="${name//[^A-Za-z0-9._+-]/_}"
+name="${name#"${name%%[!.-]*}"}"
+name="${name:0:200}"
+if [[ -z "$name" ]]; then
+    name="file"
+fi
+
+# $XDG_RUNTIME_DIR is only readable by us and is removed when we log out
+mkdir -p -m 700 "${XDG_RUNTIME_DIR:?}/rview"
+directory="$(mktemp -d "$XDG_RUNTIME_DIR/rview/XXXXXX")"
+file="$directory/$name"
+
+if ! cat > "$file"; then
+    echo "rview: could not save $name on $(hostname)"
+    exit 1
+fi
+echo "rview: opened $name on $(hostname)"
+# Close the connection, so rview in the ssh session does not wait for the viewer
+exec 0<&- 1>&-
+
+# A scope of its own: the viewer keeps running when this service instance stops
+systemd-run --user --scope --quiet -- xdg-open "$file" > /dev/null

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Opens files on the machine you ssh from: run `rview report.pdf index.html` in an ssh session and
+# the files open on your desktop.
+#
+# Every interactive ssh session from the desktop forwards /tmp/rview-<user>.sock on this machine to
+# the rview listener on the desktop (~/.config/ssh/rview.conf, rview.socket, rview-receive).
+# rview sends the file name and the contents through that socket. Outside ssh it opens the files here.
+#
+# Usage: rview <file>...
+
+set -euo pipefail
+
+if [[ $# -eq 0 ]]; then
+    echo "Usage: rview <file>...  (opens the files on the machine you ssh from)" >&2
+    exit 2
+fi
+
+for file in "$@"; do
+    if [[ ! -f "$file" || ! -r "$file" ]]; then
+        echo "rview: '$file' is not a readable file" >&2
+        exit 1
+    fi
+    if [[ "$file" == *$'\n'* ]]; then
+        echo "rview: file names with a newline are not supported" >&2
+        exit 1
+    fi
+done
+
+if [[ -z "${SSH_CONNECTION:-}" ]]; then
+    for file in "$@"; do
+        xdg-open "$file" > /dev/null 2>&1 &
+    done
+    exit 0
+fi
+
+socket="/tmp/rview-$(id -un).sock"
+# The socket must belong to us: an other user could create it first to receive our files
+if [[ ! -S "$socket" || -L "$socket" || ! -O "$socket" ]]; then
+    cat >&2 << MESSAGE
+rview: no rview socket ($socket) from the machine you ssh from. Make sure that:
+  - you connected after 'install.sh gui' set up the listener on your desktop
+  - 'install.sh sshd' ran on this machine (a new ssh login must be able to replace the socket)
+  - the ssh login did not print 'remote port forwarding failed'
+MESSAGE
+    exit 1
+fi
+
+# Sends stdin to the socket and prints the reply. Both tools close their side after stdin ends, so
+# the listener knows the file is complete.
+send_to_socket() {
+    if command -v socat > /dev/null; then
+        socat -t 30 - "UNIX-CONNECT:$socket"
+    else
+        nc -N -U "$socket"
+    fi
+}
+
+for file in "$@"; do
+    { printf '%s\n' "${file##*/}"; cat -- "$file"; } | send_to_socket
+done

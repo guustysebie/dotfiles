@@ -4,7 +4,8 @@
 #
 # Every interactive ssh session from the desktop forwards /tmp/rview-<user>.sock on this machine to
 # the rview listener on the desktop (~/.config/ssh/rview.conf, rview.socket, rview-receive).
-# rview sends the file name and the contents through that socket. Outside ssh it opens the files here.
+# rview sends the file name and the contents through that socket. On a desktop that is not used over
+# ssh it opens the files on the desktop itself.
 #
 # Usage: rview <file>...
 
@@ -26,7 +27,9 @@ for file in "$@"; do
     fi
 done
 
-if [[ -z "${SSH_CONNECTION:-}" ]]; then
+# Open the files here only on a desktop that is not used over ssh. On a server xdg-open falls back
+# to a terminal program, and SSH_CONNECTION is not always set (tmux started without ssh, sudo, su).
+if [[ -z "${SSH_CONNECTION:-}" && -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]]; then
     for file in "$@"; do
         xdg-open "$file" > /dev/null 2>&1 &
     done

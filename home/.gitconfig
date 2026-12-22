@@ -62,7 +62,8 @@
 [alias]
 	ignore = "!gi() { curl -L -s https://www.gitignore.io/api/$@ ;}; gi"
 	# switch branch with fzf, the most recent branches are on top (branch.sort)
-	sw = "!git branch --format='%(refname:short)' | fzf --height 40% --reverse | xargs -r git switch"
+	# each line shows the branch name and the subject of its last commit
+	sw = "!git branch --format='%(align:40)%(refname:short)%(end) %(color:dim)%(subject)%(color:reset)' --color=always | fzf --ansi --height 40% --reverse | awk '{print $1}' | xargs -r git switch"
 
 [url "https://github.com/"]
 	insteadOf = git://github.com/

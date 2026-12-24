@@ -20,6 +20,19 @@ vim.opt.colorcolumn = "120"            -- Set a 120 column border
 vim.opt.signcolumn = "yes"             -- allow space for thing
 --vim.opt.cursorline = true              -- Highlight current line
 vim.opt.clipboard = "unnamedplus"      -- Use system clipboard
+-- Plain ssh (no tmux, no display): nvim won't auto-enable OSC 52 when 'clipboard' is set
+if vim.env.SSH_TTY and not vim.env.TMUX and not vim.env.DISPLAY and not vim.env.WAYLAND_DISPLAY then
+    local osc52 = require("vim.ui.clipboard.osc52")
+    -- Paste from nvim's own register: reading the local clipboard can prompt or hang
+    local function paste()
+        return { vim.fn.getreg('"', 1, true), vim.fn.getregtype('"') }
+    end
+    vim.g.clipboard = {
+        name = "OSC 52 (copy only)",
+        copy = { ["+"] = osc52.copy("+"), ["*"] = osc52.copy("*") },
+        paste = { ["+"] = paste, ["*"] = paste },
+    }
+end
 vim.opt.wrap = false
 
 -- Optional Settings (Uncomment if needed)

@@ -3,9 +3,15 @@ add_newline = false
 
 # Minimal Starship prompt with full path, git status, and lambda character
 format = """
-$directory$git_branch$git_status[|](bold) $character
+$hostname$directory$git_branch$git_status[|](bold) $character
 """
  
+# Host name, only shown over ssh
+[hostname]
+ssh_only = true
+format = "[$hostname]($style) "
+style = "bold"
+
 # Show full path
 [directory]
 truncation_length = 3

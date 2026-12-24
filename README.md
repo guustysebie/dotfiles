@@ -112,7 +112,7 @@ a text console and start it yourself.
 | `home/.tmux.conf`             | `C-a` prefix, vi copy mode, system clipboard + OSC 52 over ssh, `Alt-h/j/k/l` moves between panes and nvim windows |
 | `home/.gitconfig`             | git defaults (rebase on pull, zdiff3, rerere, ...); identity in `~/.gitconfig.local` |
 | `home/.config/git/ignore`     | global gitignore                                                  |
-| `home/.config/starship.toml`  | minimal prompt: path, branch, status, `λ`                         |
+| `home/.config/starship.toml`  | minimal prompt: host name (only over ssh), path, branch, status, `λ` |
 | `home/.config/ghostty/`       | Ghostty terminal config and theme (linked and installed by the `gui` step) |
 | `home/.config/sway/`, `i3status/`, `fuzzel/`, `mako/`, `xdg-desktop-portal/` | sway desktop (`gui` step) |
 | `home/.local/bin/gui`         | start sway from a text console in place of GNOME                  |
